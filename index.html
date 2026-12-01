@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mint Finance Lender Tool v5</title>
+    <title>Mint Finance Lender Tool v6</title>
     <style>
         /* Reset and Base Styles */
         * {
@@ -99,7 +99,7 @@
             overflow: visible;
         }
 
-        /* 2 x 6 grid: six inputs on row 1, five radio groups on row 2 */
+        /* 2 x 6 grid: six inputs on row 1, six radio groups on row 2 */
         .filter-grid {
             display: grid;
             grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -316,7 +316,8 @@
 
         .results-row {
             display: grid;
-            grid-template-columns: 13% 18% 14% 21% 13% 21%;
+            /* Lender | Funding Terms | Security Required | Key U/W Criteria | Product USP */
+            grid-template-columns: 13% 14% 19% 30% 24%;
             gap: 0;
         }
 
@@ -485,7 +486,7 @@
             </div>
         </div>
         <div class="header-center">
-            <h1>Mint Finance Lender Tool v5</h1>
+            <h1>Mint Finance Lender Tool v6</h1>
         </div>
         <div class="header-right">
             <button class="header-clear-filters" onclick="clearAllFilters()">Clear Filters</button>
@@ -532,13 +533,18 @@
                 </div>
 
                 <div class="filter-group">
-                    <label for="tradingTime">Company Trading (Months)</label>
-                    <input type="number" id="tradingTime" class="filter-input" placeholder="Enter trading months..." min="0">
+                    <label for="monthlyTurnover">Company Turnover (£ per month)</label>
+                    <input type="number" id="monthlyTurnover" class="filter-input" placeholder="Enter monthly turnover..." min="0" max="5000000" step="1000">
                 </div>
 
                 <div class="filter-group">
-                    <label for="monthlyTurnover">Company Turnover (£ per month)</label>
-                    <input type="number" id="monthlyTurnover" class="filter-input" placeholder="Enter monthly turnover..." min="0" max="5000000" step="1000">
+                    <label for="companyTypeSelect">Company Type</label>
+                    <div class="multi-select" id="companyTypeSelect">
+                        <div class="multi-select-display" onclick="toggleMultiSelect('companyType')">
+                            <span class="multi-select-placeholder">Select company type...</span>
+                        </div>
+                        <div class="multi-select-dropdown" id="companyTypeDropdown"></div>
+                    </div>
                 </div>
 
                 <!-- Row 2: six radio groups -->
@@ -567,14 +573,14 @@
                 </div>
 
                 <div class="filter-group">
-                    <label>Start Up Loan</label>
-                    <div class="segmented" role="radiogroup" aria-label="Start Up Loan">
-                        <input type="radio" name="startUp" id="startUp_any" value="any" checked onchange="setRadioFilter('startUp', this.value)">
-                        <label for="startUp_any">Any</label>
-                        <input type="radio" name="startUp" id="startUp_yes" value="yes" onchange="setRadioFilter('startUp', this.value)">
-                        <label for="startUp_yes">Yes</label>
-                        <input type="radio" name="startUp" id="startUp_no" value="no" onchange="setRadioFilter('startUp', this.value)">
-                        <label for="startUp_no">No</label>
+                    <label>Homeowner Required</label>
+                    <div class="segmented" role="radiogroup" aria-label="Homeowner Required">
+                        <input type="radio" name="homeownerRequirement" id="homeownerRequirement_any" value="any" checked onchange="setRadioFilter('homeownerRequirement', this.value)">
+                        <label for="homeownerRequirement_any">Any</label>
+                        <input type="radio" name="homeownerRequirement" id="homeownerRequirement_yes" value="yes" onchange="setRadioFilter('homeownerRequirement', this.value)">
+                        <label for="homeownerRequirement_yes">Yes</label>
+                        <input type="radio" name="homeownerRequirement" id="homeownerRequirement_no" value="no" onchange="setRadioFilter('homeownerRequirement', this.value)">
+                        <label for="homeownerRequirement_no">No</label>
                     </div>
                 </div>
 
@@ -603,14 +609,14 @@
                 </div>
 
                 <div class="filter-group">
-                    <label>Homeowner Required</label>
-                    <div class="segmented" role="radiogroup" aria-label="Homeowner Required">
-                        <input type="radio" name="homeownerRequirement" id="homeownerRequirement_any" value="any" checked onchange="setRadioFilter('homeownerRequirement', this.value)">
-                        <label for="homeownerRequirement_any">Any</label>
-                        <input type="radio" name="homeownerRequirement" id="homeownerRequirement_yes" value="yes" onchange="setRadioFilter('homeownerRequirement', this.value)">
-                        <label for="homeownerRequirement_yes">Yes</label>
-                        <input type="radio" name="homeownerRequirement" id="homeownerRequirement_no" value="no" onchange="setRadioFilter('homeownerRequirement', this.value)">
-                        <label for="homeownerRequirement_no">No</label>
+                    <label>Start Up Loan</label>
+                    <div class="segmented" role="radiogroup" aria-label="Start Up Loan">
+                        <input type="radio" name="startUp" id="startUp_any" value="any" checked onchange="setRadioFilter('startUp', this.value)">
+                        <label for="startUp_any">Any</label>
+                        <input type="radio" name="startUp" id="startUp_yes" value="yes" onchange="setRadioFilter('startUp', this.value)">
+                        <label for="startUp_yes">Yes</label>
+                        <input type="radio" name="startUp" id="startUp_no" value="no" onchange="setRadioFilter('startUp', this.value)">
+                        <label for="startUp_no">No</label>
                     </div>
                 </div>
 
@@ -623,7 +629,6 @@
         <div>Funding Terms</div>
         <div>Security Required</div>
         <div>Key U/W Criteria</div>
-        <div>Adverse</div>
         <div>Product USP</div>
     </div>
 
@@ -644,16 +649,30 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 
     <script>
-        const DATA_VERSION = '6.0';
+        const DATA_VERSION = '7.0';
 
         let csvData = [];
         let lenderData = [];
         let filteredData = [];
         let selectedLenders = [];
         let selectedProductTypes = [];
+        let selectedCompanyTypes = [];
         let allLenders = [];
         let allProductTypes = [];
         let domElements = {};
+
+        // Company Type filter. Each entry maps one Yes/No CSV column to the
+        // label used in the dropdown ('option') and on the card ('card').
+        // A product matches a type when that column says Yes.
+        const COMPANY_TYPES = [
+            { header: 'Ltd Business', option: 'Ltd Business', card: 'LTD' },
+            { header: 'LLP Business', option: 'LLP Business', card: 'LLP' },
+            { header: 'Sole Trader',  option: 'Sole Trader',  card: 'Sole Trader' },
+            { header: 'Personal',     option: 'Personal',     card: 'Personal' }
+        ];
+        // Extra dropdown option: products where all four columns are empty.
+        const COMPANY_TYPE_BLANK = 'Blank';
+        const allCompanyTypes = COMPANY_TYPES.map(t => t.option).concat(COMPANY_TYPE_BLANK);
 
         // Radio filter state. 'any' means no filtering on that field.
         const RADIO_DEFAULTS = {
@@ -711,6 +730,23 @@
                 }
             }
             return undefined;
+        }
+
+        // Read a column by header, tolerating case, spacing and punctuation
+        // differences between the xlsx and the exported CSV.
+        function columnValue(row, header) {
+            if (header in row) return row[header];
+            const target = header.toLowerCase().replace(/[^a-z]/g, '');
+            for (const key of Object.keys(row)) {
+                if (key.toLowerCase().replace(/[^a-z]/g, '') === target) return row[key];
+            }
+            return undefined;
+        }
+
+        // Excel exports Yes as "Yes" or, for real booleans, TRUE.
+        function isYesValue(value) {
+            const v = normaliseValue(value);
+            return v === 'yes' || v === 'true';
         }
 
         // Helper: detect a row that is structurally empty (all values blank,
@@ -774,6 +810,13 @@
                 if (preferred && !['yes', 'no', 'true', 'false', ''].includes(normaliseValue(preferred)) && preferred !== true && preferred !== false) {
                     errors.push(`Row ${rowNum}: Preferred Lender must be Yes/No (found: "${preferred}")`);
                 }
+
+                COMPANY_TYPES.forEach(type => {
+                    const value = columnValue(row, type.header);
+                    if (!['yes', 'no', 'true', 'false', ''].includes(normaliseValue(value))) {
+                        warnings.push(`Row ${rowNum}: ${type.header} should be Yes/No (found: "${value}")`);
+                    }
+                });
 
                 const security = row['Product Security'];
                 if (security && !['secured', 'unsecured', ''].includes(normaliseValue(security))) {
@@ -896,6 +939,12 @@
                         PRODUCT_SECURITY: normaliseValue(row['Product Security']),
                         DEBT_CONSOLIDATION: normaliseValue(row['Debt Consolidation Option?']),
                         START_UP: normaliseValue(row['StartUp Option?']),
+                        // Company types this product accepts (columns marked Yes)
+                        COMPANY_TYPES_ACCEPTED: COMPANY_TYPES
+                            .filter(type => isYesValue(columnValue(row, type.header)))
+                            .map(type => type.option),
+                        COMPANY_TYPE_IS_BLANK: COMPANY_TYPES
+                            .every(type => normaliseValue(columnValue(row, type.header)) === ''),
                         MIN_LOAN_NUM: minLoan,
                         MAX_LOAN_NUM: maxLoan,
                         MIN_MONTHLY_TURNOVER: minTurnover
@@ -971,7 +1020,6 @@
                 domElements = {
                     loanAmount: document.getElementById('loanAmount'),
                     termMonths: document.getElementById('termMonths'),
-                    tradingTime: document.getElementById('tradingTime'),
                     monthlyTurnover: document.getElementById('monthlyTurnover'),
                     headerResultsSummary: document.getElementById('headerResultsSummary'),
                     resultsList: document.getElementById('resultsList')
@@ -1068,6 +1116,17 @@
                     `).join('');
             }
 
+            const companyTypeDropdown = document.getElementById('companyTypeDropdown');
+            if (companyTypeDropdown) {
+                companyTypeDropdown.innerHTML = allCompanyTypes
+                    .map(type => `
+                        <div class="multi-select-option" onclick="event.stopPropagation(); toggleCompanyType('${escapeHtml(type)}')">
+                            <input type="checkbox" id="companyType_${safeId(type)}" onclick="event.stopPropagation();" onchange="toggleCompanyType('${escapeHtml(type)}')">
+                            <label for="companyType_${safeId(type)}" onclick="event.stopPropagation();">${escapeHtml(type)}</label>
+                        </div>
+                    `).join('');
+            }
+
             document.addEventListener('click', function(e) {
                 document.querySelectorAll('.multi-select').forEach(multiSelect => {
                     if (!multiSelect.contains(e.target)) {
@@ -1080,7 +1139,7 @@
         }
 
         function setupFilterListeners() {
-            const filters = ['loanAmount', 'termMonths', 'tradingTime', 'monthlyTurnover'];
+            const filters = ['loanAmount', 'termMonths', 'monthlyTurnover'];
             filters.forEach(filterId => {
                 const element = document.getElementById(filterId);
                 if (element) {
@@ -1119,6 +1178,21 @@
             applyFilters();
         }
 
+        function toggleCompanyType(type) {
+            const checkbox = document.getElementById(`companyType_${safeId(type)}`);
+
+            if (selectedCompanyTypes.includes(type)) {
+                selectedCompanyTypes = selectedCompanyTypes.filter(t => t !== type);
+                if (checkbox) checkbox.checked = false;
+            } else {
+                selectedCompanyTypes.push(type);
+                if (checkbox) checkbox.checked = true;
+            }
+
+            updateMultiSelectDisplay('companyType', selectedCompanyTypes);
+            applyFilters();
+        }
+
         function toggleMultiSelect(type) {
             const dropdown = document.getElementById(type + 'Dropdown');
             const multiSelect = document.getElementById(type + 'Select');
@@ -1145,8 +1219,14 @@
             const display = document.querySelector(`#${type}Select .multi-select-display`);
             if (!display) return;
 
-            const placeholder = type === 'lender' ? 'Select lender...' : 'Select product type...';
-            const toggleFn = type === 'lender' ? 'toggleLender' : 'toggleProductType';
+            const config = {
+                lender:      { placeholder: 'Select lender...',       toggleFn: 'toggleLender' },
+                productType: { placeholder: 'Select product type...', toggleFn: 'toggleProductType' },
+                companyType: { placeholder: 'Select company type...', toggleFn: 'toggleCompanyType' }
+            }[type];
+            if (!config) return;
+            const placeholder = config.placeholder;
+            const toggleFn = config.toggleFn;
 
             if (selectedItems.length === 0) {
                 display.innerHTML = `<span class="multi-select-placeholder">${placeholder}</span>`;
@@ -1171,15 +1251,16 @@
         function clearAllFilters() {
             if (domElements.loanAmount) domElements.loanAmount.value = '';
             if (domElements.termMonths) domElements.termMonths.value = '';
-            if (domElements.tradingTime) domElements.tradingTime.value = '';
             if (domElements.monthlyTurnover) domElements.monthlyTurnover.value = '';
 
             selectedLenders = [];
             selectedProductTypes = [];
+            selectedCompanyTypes = [];
             radioFilters = Object.assign({}, RADIO_DEFAULTS);
 
             updateMultiSelectDisplay('lender', selectedLenders);
             updateMultiSelectDisplay('productType', selectedProductTypes);
+            updateMultiSelectDisplay('companyType', selectedCompanyTypes);
 
             document.querySelectorAll('.multi-select-dropdown input[type="checkbox"]').forEach(checkbox => {
                 checkbox.checked = false;
@@ -1210,8 +1291,6 @@
                 const loanAmount = loanAmountVal !== '' && loanAmountVal != null ? parseFloat(loanAmountVal) : null;
                 const termMonthsVal = domElements.termMonths?.value;
                 const termMonths = termMonthsVal !== '' && termMonthsVal != null ? parseInt(termMonthsVal) : null;
-                const tradingTimeVal = domElements.tradingTime?.value;
-                const tradingTime = tradingTimeVal !== '' && tradingTimeVal != null ? parseInt(tradingTimeVal) : null;
                 const monthlyTurnoverVal = domElements.monthlyTurnover?.value;
                 const monthlyTurnover = monthlyTurnoverVal !== '' && monthlyTurnoverVal != null ? parseFloat(monthlyTurnoverVal) : null;
 
@@ -1219,12 +1298,21 @@
                     if (selectedLenders.length > 0 && !selectedLenders.includes(lender.LENDER)) return false;
                     if (loanAmount !== null && (loanAmount < lender.MIN_LOAN_NUM || (lender.MAX_LOAN_NUM > 0 && loanAmount > lender.MAX_LOAN_NUM))) return false;
                     if (termMonths !== null && (termMonths < lender.MIN_TERM || (lender.MAX_TERM > 0 && termMonths > lender.MAX_TERM))) return false;
-                    if (tradingTime !== null && (lender.MIN_TRADING_IS_BLANK || tradingTime < lender.MIN_TRADING_TIME)) return false;
                     if (monthlyTurnover !== null && (lender.MIN_TURNOVER_IS_BLANK || monthlyTurnover < lender.MIN_MONTHLY_TURNOVER)) return false;
 
                     if (selectedProductTypes.length > 0 && lender.PRODUCT_TYPE && lender.PRODUCT_TYPE !== '') {
                         // Product Type is always a single value.
                         if (!selectedProductTypes.includes(lender.PRODUCT_TYPE)) return false;
+                    }
+
+                    // Company Type: show a product if it accepts ANY selected
+                    // type. 'Blank' matches products with all four columns empty.
+                    if (selectedCompanyTypes.length > 0) {
+                        const matchesType = lender.COMPANY_TYPES_ACCEPTED
+                            .some(type => selectedCompanyTypes.includes(type));
+                        const matchesBlank = selectedCompanyTypes.includes(COMPANY_TYPE_BLANK) &&
+                            lender.COMPANY_TYPE_IS_BLANK;
+                        if (!matchesType && !matchesBlank) return false;
                     }
 
                     if (radioFilters.productSecurity !== 'any' &&
@@ -1345,6 +1433,12 @@
                     if (lender.PRODUCT_NAME && lender.PRODUCT_NAME.trim() !== '') {
                         keyUwItems.push(`Product Name: ${escapeHtml(lender.PRODUCT_NAME.trim())}`);
                     }
+                    const companyTypeLabels = COMPANY_TYPES
+                        .filter(type => lender.COMPANY_TYPES_ACCEPTED.includes(type.option))
+                        .map(type => type.card);
+                    if (companyTypeLabels.length > 0) {
+                        keyUwItems.push(`Company Type: ${escapeHtml(companyTypeLabels.join(', '))}`);
+                    }
                     if (!lender.MIN_TRADING_IS_BLANK) {
                         keyUwItems.push(`Min Trading: ${lender.MIN_TRADING_TIME} months`);
                     }
@@ -1358,9 +1452,13 @@
                         keyUwItems.push(...lender.KEY_UW_CRITERIA.split(';').map(c => escapeHtml(c.trim())).filter(c => c.length > 0));
                     }
 
-                    // ─── ADVERSE column ────────────────────────────────
-                    const adverseItems = (lender.ADVERSE_CREDIT && lender.ADVERSE_CREDIT.trim() !== '') ?
-                        lender.ADVERSE_CREDIT.split(';').map(a => escapeHtml(a.trim())).filter(a => a.length > 0) : [];
+                    // Adverse credit no longer has its own column: each point is
+                    // listed at the end of Key U/W Criteria with an "Adverse:" label.
+                    if (lender.ADVERSE_CREDIT && lender.ADVERSE_CREDIT.trim() !== '') {
+                        keyUwItems.push(...lender.ADVERSE_CREDIT.split(';')
+                            .map(a => a.trim()).filter(a => a.length > 0)
+                            .map(a => `Adverse: ${escapeHtml(a)}`));
+                    }
 
                     // ─── PRODUCT USP column ────────────────────────────
                     const uspItems = (lender.PRODUCT_USP && lender.PRODUCT_USP.trim() !== '') ?
@@ -1389,10 +1487,6 @@
                             <div>
                                 ${keyUwItems.length > 0 ?
                                     `<ul class="criteria-list">${keyUwItems.map(item => `<li>${item}</li>`).join('')}</ul>` : ''}
-                            </div>
-                            <div>
-                                ${adverseItems.length > 0 ?
-                                    `<ul class="criteria-list">${adverseItems.map(item => `<li>${item}</li>`).join('')}</ul>` : ''}
                             </div>
                             <div>
                                 ${uspItems.length > 0 ?
